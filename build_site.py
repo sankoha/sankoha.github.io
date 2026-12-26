@@ -9,7 +9,7 @@ import shutil
 import sqlite3
 import tempfile
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 from app import create_app
 from import_csv import copy_avatars, parse_rows, save
@@ -53,7 +53,7 @@ def history_section(refs):
         result = "D" if ours == theirs else "W" if ours > theirs else "L"
         results.append(result)
         match_id = refs.get(g["matched_ref"])
-        link = f'<a href="m-{match_id}.html">View all 10 \u2192</a>' if match_id else ""
+        link = f'<a href="m-{match_id}.html">View scoreboard \u2192</a>' if match_id else ""
         e = {k: html.escape(v) for k, v in g.items()}
         rows.append(f'<tr><td>{e["date"]}<td>{e["map"]}<td class="{result}">{result} {ours}:{theirs}'
                     f'<td>{e["kills"]} / {e["deaths"]} / {e["assists"]}<td>{e["rating"]}<td>{link}')
@@ -86,7 +86,7 @@ def build(out=ROOT / "docs"):
         shutil.copytree(data / "avatars", out / "avatars")
         shutil.copytree(data / "screenshots", out / "shots")
         urls = ["/", "/players", "/matches"]
-        urls += [f"/match/{i}" for i in ids] + [f"/player/{n}" for n in names.values()]
+        urls += [f"/match/{i}" for i in ids] + [f"/player/{quote(n)}" for n in names.values()]
         for url in urls:
             response = client.get(url)
             if response.status_code != 200:

@@ -72,9 +72,9 @@ def parse_rows(rows):
                 for c in ("name", *STAT_COLS):
                     form[f"{team}{count[team]}_{c}"] = r[c] or ""
                 count[team] += 1
-            if set(count.values()) != {TEAM_SIZE}:
-                raise ValueError(f"needs {TEAM_SIZE} rows per team, got {count}")
-            parsed.append((ref, *read_match(form), (group[0].get("screenshot") or "").strip(),
+            if not all(TEAM_SIZE - 1 <= c <= TEAM_SIZE + 1 for c in count.values()):
+                raise ValueError(f"needs 4 to 6 rows per team, got {count}")
+            parsed.append((ref, *read_match(form, count), (group[0].get("screenshot") or "").strip(),
                            read_extra(group)))
         except ValueError as exc:
             errors.append(f"match_ref {ref!r}: {exc}")

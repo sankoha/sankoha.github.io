@@ -2,7 +2,7 @@
 import hashlib
 
 TEAM_SIZE = 5
-MIN_RANKED = 5
+MIN_RANKED = 15
 EXTRA = ("rating", "kast", "open_kills", "trade_kills")
 DIGITS = {"rating": 2, "kast": 0, "open_kills": 1, "trade_kills": 1}
 

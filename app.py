@@ -45,7 +45,7 @@ def image_ext(data):
     raise ValueError("Screenshot must be PNG, JPG or WEBP")
 
 
-def read_match(form):
+def read_match(form, sizes=None):
     played_on = datetime.date.fromisoformat(form.get("played_on", "")).isoformat()
     map_name = form.get("map", "").strip()[:40]
     if not map_name:
@@ -54,11 +54,12 @@ def read_match(form):
     score_b = parse_int(form.get("score_b"), "Team B score", required=True)
     lines, seen = [], set()
     for team in "AB":
-        for i in range(TEAM_SIZE):
+        size = sizes[team] if sizes else TEAM_SIZE
+        for i in range(size):
             key = f"{team}{i}_"
             name = " ".join(form.get(key + "name", "").split())[:32]
             if not name:
-                raise ValueError(f"Team {team} needs {TEAM_SIZE} players")
+                raise ValueError(f"Team {team} needs {size} players")
             if name.casefold() in seen:
                 raise ValueError(f"{name} is listed twice")
             seen.add(name.casefold())

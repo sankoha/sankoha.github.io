@@ -23,7 +23,7 @@ class ImportTest(unittest.TestCase):
             self.assertEqual(save(db, parsed), (0, 1))
 
     def test_errors(self):
-        short = rows()[:-1]
+        short = rows()[:-2]
         mixed = rows()
         mixed[3]["score_a"] = "12"
         for bad in (short, mixed):

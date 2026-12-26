@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scrimlog</title>
+<style>
+:root{--bg:#0f1016;--card:#181a23;--line:#282b38;--text:#ecedf3;--dim:#8d92a6;--pink:#ff7eb9;--violet:#9d8cff;--win:#5fe0a0;--loss:#ff6b7a}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:radial-gradient(900px 400px at 70% -100px,#2b1b3d,transparent),var(--bg);color:var(--text);min-height:100vh}
+a{color:inherit;text-decoration:none}main,header{max-width:1100px;margin:auto;padding:16px}
+header{display:flex;gap:20px;align-items:center;flex-wrap:wrap}header b{font-size:20px;color:var(--pink);margin-right:auto}header a:hover{color:var(--pink)}
+h1{font-size:34px;margin:8px 0}h2{font-size:18px;margin:32px 0 12px}.dim{color:var(--dim)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:block}a.card:hover{border-color:var(--pink);transform:translateY(-2px)}
+.center{text-align:center}.big{font-size:26px;font-weight:700}
+.pfp{width:28px;height:28px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-right:8px;background:var(--line);display:inline-grid;place-items:center;font-weight:700;color:var(--pink)}
+.pfp.l{width:72px;height:72px;border-radius:18px;margin:0 0 8px;font-size:28px}.pfp.xl{width:128px;height:128px;border-radius:28px;margin:0;font-size:52px;border:2px solid var(--pink)}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%}td,th{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}tr:last-child td{border:0}th{color:var(--dim);font-size:12px;text-transform:uppercase}
+.W{color:var(--win)}.L{color:var(--loss)}
+.pill{display:inline-block;width:24px;height:24px;border-radius:6px;text-align:center;font-weight:700;background:var(--line);margin-right:3px}
+.hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+input,textarea,button{font:inherit;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;max-width:100%}button{cursor:pointer}button:hover{border-color:var(--pink)}
+.row{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:4px;margin-bottom:4px}.row input{min-width:0;width:100%}.err{color:var(--loss)}
+</style>
+<header><b>Scrimlog ✦ 5v5</b><a href="index.html">Home</a><a href="players.html">Players</a><a href="matches.html">Matches</a></header>
+<main>
+<div class="hero"><img class="pfp xl" src="avatars/37addc22dead44a1.png" alt=""><div><h1>Baby Jax</h1>
+<div class="dim">8 matches · <span class="W">4W</span> <span class="L">4L</span></div>
+<p><span class="pill W">W</span><span class="pill L">L</span><span class="pill W">W</span><span class="pill W">W</span><span class="pill L">L</span><span class="pill L">L</span><span class="pill W">W</span><span class="pill L">L</span></p>
+</div></div>
+<h2>Stats</h2><div class="grid">
+
+<div class="card"><div class="dim">Rating</div><div class="big">0.6</div></div>
+<div class="card"><div class="dim">K/D</div><div class="big">0.45</div></div>
+<div class="card"><div class="dim">ADR</div><div class="big">49.1</div></div>
+<div class="card"><div class="dim">KAST %</div><div class="big">59</div></div>
+<div class="card"><div class="dim">Win %</div><div class="big">50.0</div></div>
+<div class="card"><div class="dim">Kills</div><div class="big">59</div></div>
+<div class="card"><div class="dim">Deaths</div><div class="big">130</div></div>
+<div class="card"><div class="dim">Assists</div><div class="big">25</div></div>
+<div class="card"><div class="dim">Opening kills / match</div><div class="big">0.8</div></div>
+<div class="card"><div class="dim">Trade kills / match</div><div class="big">2.2</div></div></div>
+<h2>Rating over time</h2><div class="card"><svg viewBox="0 0 600 120" width="100%" role="img" aria-label="Rating per match, oldest first">
+<line x1="0" x2="600" y1="70" y2="70" stroke="#3a3e50" stroke-dasharray="4"/><text x="2" y="66" fill="#8d92a6" font-size="10">1.00</text>
+<polyline fill="none" stroke="#ff7eb9" stroke-width="2.5" points="5.0,84.0 89.3,78.5 173.6,85.8 257.9,90.7 342.1,99.2 426.4,85.8 510.7,80.8 595.0,97.5 "/></svg></div>
+<h2>Best game</h2><a class="card" href="m-81.html"><b>0.81</b> rating · 10/15/4 · 2026-10-30</a>
+<h2>Maps</h2><div class="scroll"><table><tr><th>Map<th>Games<th>W-L<th>Win %<th>Rating<th>K/D<th>ADR
+<tr><td>Mirage<td>4<td>3-1<td>75.0<td>0.69<td>0.49<td>52.0<tr><td>Dust2<td>3<td>0-3<td>0.0<td>0.52<td>0.43<td>49.7<tr><td>Overpass<td>1<td>1-0<td>100.0<td>0.54<td>0.33<td>36.0</table></div>
+<div class="two"><div><h2>Teammates (their record with you)</h2><div class="scroll"><table><tr><th>Player<th>Games<th>W-L<th>Win %
+<tr><td><a href="p-0c6075f13aa63f67.html"><img class="pfp " src="avatars/0c6075f13aa63f67.png" alt="">ESCA</a><td>4<td>2-2<td>50.0<tr><td><a href="p-8cbeb023d2c4358f.html"><img class="pfp " src="avatars/8cbeb023d2c4358f.png" alt="">Troxy</a><td>4<td>2-2<td>50.0<tr><td><a href="p-03976920927e3357.html"><img class="pfp " src="avatars/03976920927e3357.png" alt="">rope</a><td>3<td>3-0<td>100.0<tr><td><a href="p-bd20ccd3443dd727.html"><img class="pfp " src="avatars/bd20ccd3443dd727.png" alt="">Rafaeel (2)</a><td>3<td>2-1<td>66.7<tr><td><a href="p-072dd285ea9f0d0a.html"><img class="pfp " src="avatars/072dd285ea9f0d0a.png" alt="">MONSTERje</a><td>3<td>1-2<td>33.3<tr><td><a href="p-a04a654ac24fbbfc.html"><img class="pfp " src="avatars/a04a654ac24fbbfc.png" alt="">Aliloufl</a><td>3<td>0-3<td>0.0<tr><td><a href="p-4bdefa821642ad89.html"><img class="pfp " src="avatars/4bdefa821642ad89.png" alt="">Halim</a><td>2<td>0-2<td>0.0<tr><td><a href="p-cf18da6df906d036.html"><img class="pfp " src="avatars/cf18da6df906d036.png" alt="">bozb</a><td>1<td>1-0<td>100.0</table></div></div><div><h2>Rivals (their record against you)</h2><div class="scroll"><table><tr><th>Player<th>Games<th>W-L<th>Win %
+<tr><td><a href="p-d5430592b81e9b8f.html"><img class="pfp " src="avatars/d5430592b81e9b8f.png" alt="">ICY</a><td>7<td>4-3<td>57.1<tr><td><a href="p-bd20ccd3443dd727.html"><img class="pfp " src="avatars/bd20ccd3443dd727.png" alt="">Rafaeel (2)</a><td>4<td>3-1<td>75.0<tr><td><a href="p-8cbeb023d2c4358f.html"><img class="pfp " src="avatars/8cbeb023d2c4358f.png" alt="">Troxy</a><td>4<td>2-2<td>50.0<tr><td><a href="p-072dd285ea9f0d0a.html"><img class="pfp " src="avatars/072dd285ea9f0d0a.png" alt="">MONSTERje</a><td>4<td>1-3<td>25.0<tr><td><a href="p-0c6075f13aa63f67.html"><img class="pfp " src="avatars/0c6075f13aa63f67.png" alt="">ESCA</a><td>3<td>2-1<td>66.7<tr><td><a href="p-f14b3590fd0c93be.html"><img class="pfp " src="avatars/f14b3590fd0c93be.png" alt="">NadirMhn</a><td>3<td>2-1<td>66.7<tr><td><a href="p-4bdefa821642ad89.html"><img class="pfp " src="avatars/4bdefa821642ad89.png" alt="">Halim</a><td>3<td>1-2<td>33.3<tr><td><a href="p-e9264147b4137462.html"><img class="pfp " src="avatars/e9264147b4137462.png" alt="">Kay</a><td>2<td>1-1<td>50.0</table></div></div></div>
+<h2>Every match</h2><div class="scroll"><table><tr><th>Date<th>Result<th>K / D / A<th>ADR<th>Rating<th>KAST
+<tr><td><a href="m-90.html">2026-11-14</a><td class="L">L 13:8<td>4 / 15 / 2<td>38<td>0.39<td>42<tr><td><a href="m-41.html">2026-11-13</a><td class="W">W 13:9<td>7 / 13 / 2<td>42<td>0.76<td>72<tr><td><a href="m-77.html">2026-11-07</a><td class="L">L 13:2<td>6 / 13 / 3<td>66<td>0.65<td>60<tr><td><a href="m-61.html">2026-11-07</a><td class="L">L 13:10<td>8 / 21 / 1<td>39<td>0.35<td>43<tr><td><a href="m-58.html">2026-11-07</a><td class="W">W 13:7<td>4 / 12 / 3<td>36<td>0.54<td>60<tr><td><a href="m-83.html">2026-10-31</a><td class="W">W 13:10<td>9 / 19 / 4<td>46<td>0.65<td>69<tr><td><a href="m-81.html">2026-10-30</a><td class="L">L 13:5<td>10 / 15 / 4<td>72<td>0.81<td>66<tr><td><a href="m-75.html">2026-10-23</a><td class="W">W 16:13<td>11 / 22 / 6<td>54<td>0.69<td>58</table></div>
+</main>
+</html>
