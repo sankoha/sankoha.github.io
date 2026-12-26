@@ -161,8 +161,10 @@ def create_app(data_dir=None, password=None):
         return players
 
     def match_list():
-        return get_db().execute("SELECT * FROM matches WHERE deleted = 0 "
+        best = {i: extras.mvp(lines) for i, lines in extras.by_match(all_lines()).items()}
+        rows = get_db().execute("SELECT * FROM matches WHERE deleted = 0 "
                                 "ORDER BY played_on DESC, id DESC").fetchall()
+        return [dict(m, mvp=best.get(m["id"])) for m in rows]
 
     @app.get("/")
     def index():
@@ -170,7 +172,8 @@ def create_app(data_dir=None, password=None):
         matches = match_list()
         ranked = [p for p in players if p["played"] >= MIN_RANKED]
         return render_template("index.html", players=players, ranked=ranked,
-                               matches=matches[:6], total=len(matches))
+                               matches=matches[:8], total=len(matches),
+                               totals=extras.overview(all_lines(), matches))
 
     @app.get("/players")
     def players_page():

@@ -1,5 +1,7 @@
 {% extends "base.html" %}{% from "ui.html" import face, n, card, match_cards with context %}{% block body %}
-<h1>The squad's record</h1><p class="dim">{{ total }} full scoreboards · {{ players|length }} players · <a href="{{ url_for('matches_page') }}">see the full history →</a></p>
+<div class="hero"><div><h1>Sankoha 5v5</h1><div class="dim">Every scrim, every frag, every bragging right. <a class="W" href="{{ url_for('matches_page') }}">Browse the full history →</a></div></div></div>
+<h2>Overview</h2><div class="grid">{% for label, value in [("Scoreboards",total),("Players",players|length),("Rounds played",totals.rounds),("Total kills",totals.kills)] %}<div class="card"><div class="dim">{{ label }}</div><div class="big">{{ value }}</div></div>{% endfor %}</div>
+<h2>Map pool</h2><div class="grid">{% for name, count, share in totals.maps %}<div class="card"><div class="map">{{ name }}</div><div class="big">{{ count }}</div><div class="dim">{{ share }}% of games</div><div class="bar"><i style="width:{{ share }}%"></i></div></div>{% endfor %}</div>
 <h2>Top 3 by rating ({{ min_ranked }}+ matches)</h2><div class="grid">{% for p in ranked[:3] %}{{ card(p) }}{% endfor %}</div>
 {% if ranked %}<h2>Leaders</h2><div class="grid">
 {% for title, key, unit in [("Most kills","kills",""),("Best K/D","kd",""),("Most damage per round","adr"," ADR"),("Best KAST","kast","%"),("Opening duelist","open_kills"," per match"),("Trade machine","trade_kills"," per match"),("Most wins","W",""),("Most active","played"," matches")] %}

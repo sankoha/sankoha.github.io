@@ -84,6 +84,17 @@ def by_match(rows):
     return out
 
 
+def overview(rows, matches):
+    maps = {}
+    for m in matches:
+        if m["map"] != "Unknown":
+            maps[m["map"]] = maps.get(m["map"], 0) + 1
+    ranked_maps = sorted(maps.items(), key=lambda x: -x[1])
+    return {"kills": sum(r["kills"] or 0 for r in rows),
+            "rounds": sum(m["score_a"] + m["score_b"] for m in matches),
+            "maps": [(name, count, round(100 * count / len(matches))) for name, count in ranked_maps]}
+
+
 def career(name, rows):
     """rows: every line of every match, oldest first."""
     key = name.casefold()

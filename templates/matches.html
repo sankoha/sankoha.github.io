@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% from "ui.html" import match_cards with context %}{% block body %}
-<h1>Matches</h1>{{ match_cards(matches) }}
+<h1>Matches</h1><input class="search" data-search=".mrow" placeholder="Search map, date or MVP…">{{ match_cards(matches) }}
 {% if trash %}<details><summary>Trash ({{ trash|length }})</summary>
 {% for m in trash %}<form method="post" action="{{ url_for('set_deleted', match_id=m.id, action='restore') }}">{{ m.played_on }} {{ m.map }} {{ m.score_a }}:{{ m.score_b }} <button>Restore</button></form>{% endfor %}</details>{% endif %}
 {% endblock %}

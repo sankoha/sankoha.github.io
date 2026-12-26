@@ -1,5 +1,8 @@
-{% extends "base.html" %}{% from "ui.html" import card with context %}{% block body %}
-<h1>Players</h1><p class="dim">Ranked by average rating. Fewer than {{ min_ranked }} matches are listed below.</p>
-<div class="grid">{% for p in players if p.played >= min_ranked %}{{ card(p) }}{% endfor %}</div>
-<h2>Guests and newcomers</h2><div class="grid">{% for p in players if p.played < min_ranked %}{{ card(p) }}{% endfor %}</div>
+{% extends "base.html" %}{% from "ui.html" import face, n, card, lvl with context %}{% block body %}
+<h1>Players</h1><p class="dim">Tap a column to sort. {{ min_ranked }}+ matches to be ranked.</p>
+<div class="grid">{% for p in players[:3] if p.played >= min_ranked %}{{ card(p) }}{% endfor %}</div>
+<input class="search" data-search="#board tbody tr" placeholder="Search a player…">
+<div class="scroll"><table id="board"><thead><tr><th>Player<th class="sort">Matches<th class="sort">Win %<th class="sort">Rating<th class="sort">K/D<th class="sort">ADR<th class="sort">KAST<th class="sort">Kills</thead><tbody>
+{% for p in players %}<tr><td><a href="{{ url_for('player', name=p.name) }}">{{ face(p.name) }}<b>{{ p.name }}</b></a>{{ lvl(p.name) }}{% if p.played < min_ranked %} <span class="dim">guest</span>{% endif %}<td>{{ p.played }}<td>{{ p.winrate }}<td><b>{{ n(p.rating) }}</b><td>{{ n(p.kd) }}<td>{{ n(p.adr) }}<td>{{ n(p.kast|int if p.kast is not none else none) }}<td>{{ p.kills }}{% endfor %}
+</tbody></table></div>
 {% endblock %}
