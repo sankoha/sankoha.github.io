@@ -22,7 +22,10 @@ def profiles():
     for r in _read("players.csv"):
         level = (r.get("faceit_level") or "").strip()
         steam = (r.get("steam64") or "").strip()
+        url = (r.get("faceit_url") or "").strip()
         out[r["name"].casefold()] = {
+            **{k: (r.get(k) or "").strip() for k in ("faceit_elo", "premier", "headshots", "time_to_kill", "aim")},
+            "faceit": url if url.startswith("https://www.faceit.com/") else None,
             "level": int(level) if level.isdigit() and 1 <= int(level) <= 10 else None,
             "steam": f"https://steamcommunity.com/profiles/{steam}" if steam.isdigit() else None}
     return out
