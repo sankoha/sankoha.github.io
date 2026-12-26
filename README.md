@@ -38,3 +38,11 @@ as the app (default: `data` in this folder).
 
 `import/needs_score.csv` holds two matches with no score posted. Fill `score_a` (winner) and
 `score_b` on all ten rows of each, then import that file the same way.
+
+## Hand-edited files
+
+- `import/players.csv`: `faceit_level` (1 to 10) shows a badge; blank shows none. `steam64` is derived from
+  the scope.gg profile id.
+- `import/links.csv`: put an `https://` link in `demo_url` to show a "Download demo" button on that match.
+
+Run `python build_site.py`, then commit and push.

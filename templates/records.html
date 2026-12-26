@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% from "ui.html" import face, lvl with context %}{% block body %}
+<h1>Hall of fame</h1><h2>Single-match records</h2><div class="grid">{% for title, row, value, unit in r.singles %}<a class="card center" href="{{ url_for('match_page', match_id=row.match_id) }}"><div class="dim">{{ title }}</div>{{ face(row.name, 'l') }}<div><b>{{ row.name }}</b></div><div class="big">{{ value }}</div><div class="dim">{{ unit }} · {{ row.played_on }}</div></a>{% endfor %}</div>
+<div class="two"><div><h2>★ Most MVPs</h2><div class="scroll"><table><tr><th>Player<th>MVPs
+{% for name, count in r.mvps %}<tr><td><a href="{{ url_for('player', name=name) }}">{{ face(name) }}{{ name }}</a>{{ lvl(name) }}<td>{{ count }}{% endfor %}</table></div></div>
+<div><h2>Best duos ({{ duo_min }}+ games together)</h2><div class="scroll"><table><tr><th>Duo<th>Games<th>Wins<th>Win %
+{% for a, b, played, won, rate in r.duos %}<tr><td>{{ face(a) }}{{ a }} + {{ face(b) }}{{ b }}<td>{{ played }}<td>{{ won }}<td>{{ rate }}{% endfor %}</table></div></div></div>
+{% endblock %}

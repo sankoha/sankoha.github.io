@@ -41,7 +41,7 @@ class AppTest(unittest.TestCase):
         shot = (io.BytesIO(b"\x89PNG\r\n\x1a\nxx"), "a.png")
         r = self.c.post("/new", data=form(screenshot=shot))
         self.assertEqual(r.status_code, 302)
-        for url in ("/", "/match/1", "/player/aplayer0", "/new"):
+        for url in ("/", "/match/1", "/player/aplayer0", "/new", "/records"):
             self.assertEqual(self.c.get(url).status_code, 200, url)
         self.c.post("/match/1/map", data={"map": "Nuke"})
         self.assertIn(b"<td>Nuke<td>1", self.c.get("/player/aplayer0").data)

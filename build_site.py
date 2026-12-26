@@ -21,7 +21,8 @@ ROOT = Path(__file__).resolve().parent
 def target(url):
     """Maps an app URL to a flat relative file name."""
     path = unquote(urlsplit(html.unescape(url)).path)
-    fixed = {"/": "index.html", "/players": "players.html", "/matches": "matches.html"}
+    fixed = {"/": "index.html", "/players": "players.html", "/matches": "matches.html",
+             "/records": "records.html"}
     if path in fixed:
         return fixed[path]
     kind, _, rest = path.strip("/").partition("/")
@@ -39,7 +40,7 @@ def target(url):
 def static_page(page):
     page = re.sub(r"<form\b.*?</form>", "", page, flags=re.S)
     page = re.sub(r'<a href="(/new|/backup|/match/\d+/edit)">.*?</a>', "", page)
-    return re.sub(r'(href|src)="(/[^"]*)"', lambda m: f'{m[1]}="{target(m[2])}"', page)
+    return re.sub(r'(href|src)="(/(?!/)[^"]*)"', lambda m: f'{m[1]}="{target(m[2])}"', page)
 
 
 def history_section(refs):
@@ -85,7 +86,7 @@ def build(out=ROOT / "docs"):
         out.mkdir()
         shutil.copytree(data / "avatars", out / "avatars")
         shutil.copytree(data / "screenshots", out / "shots")
-        urls = ["/", "/players", "/matches"]
+        urls = ["/", "/players", "/matches", "/records"]
         urls += [f"/match/{i}" for i in ids] + [f"/player/{quote(n)}" for n in names.values()]
         for url in urls:
             response = client.get(url)
@@ -97,7 +98,7 @@ def build(out=ROOT / "docs"):
             (out / target(url)).write_text(page, "utf-8")
     broken = sorted({ref for p in out.glob("*.html")
                      for ref in re.findall(r'(?:href|src)="([^"]+)"', p.read_text("utf-8"))
-                     if not (out / ref).is_file()})
+                     if not ref.startswith("https://") and not (out / ref).is_file()})
     if broken:
         raise SystemExit(f"broken links: {broken[:5]}")
     return len(urls)

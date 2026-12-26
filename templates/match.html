@@ -1,10 +1,15 @@
-{% extends "base.html" %}{% from "ui.html" import face, n with context %}{% block body %}
-<h1>A {{ m.score_a }} : {{ m.score_b }} B</h1><p class="dim">{{ m.played_on }} · {{ m.map }}</p>
-<form method="post" action="{{ url_for('set_map', match_id=m.id) }}"><input name="map" list="maps" placeholder="Map" value="{{ '' if m.map == 'Unknown' else m.map }}" required> <button>Set map</button>
-<datalist id="maps">{% for x in ["Ancient","Anubis","Dust2","Inferno","Mirage","Nuke","Overpass","Train","Vertigo"] %}<option value="{{ x }}">{% endfor %}</datalist></form>
+{% extends "base.html" %}{% from "ui.html" import face, n, lvl with context %}{% block body %}
+<p class="dim">{{ m.played_on }} · {{ m.map }}</p>
+<p class="score"><span class="{{ 'W' if m.score_a > m.score_b else 'L' if m.score_a < m.score_b else '' }}">{{ m.score_a }}</span> : <span class="{{ 'W' if m.score_b > m.score_a else 'L' if m.score_b < m.score_a else '' }}">{{ m.score_b }}</span></p>
+{% if links.demo_url %}<a class="btn" href="{{ links.demo_url }}">⬇ Download demo</a>{% endif %}{% if links.scope_url %}<a class="btn" href="{{ links.scope_url }}" target="_blank" rel="noopener">Open on scope.gg ↗</a>{% endif %}
+{% if mvp %}<a class="card mvp" href="{{ url_for('player', name=mvp.name) }}">{{ face(mvp.name, 'l') }}<div><div class="star">★ MATCH MVP</div><div class="big">{{ mvp.name }}{{ lvl(mvp.name) }}</div>
+<div>{{ n(mvp.kills) }} / {{ n(mvp.deaths) }} / {{ n(mvp.assists) }} · {{ n(mvp.adr) }} ADR · {{ n(mvp.rating) }} rating</div></div></a>{% endif %}
+<h2>Match awards</h2><div class="grid">{% for title, name, value, unit in awards %}<a class="card center" href="{{ url_for('player', name=name) }}"><div class="dim">{{ title }}</div>{{ face(name, 'l') }}<div><b>{{ name }}</b></div><div>{{ value }} {{ unit }}</div></a>{% endfor %}</div>
+<h2>Team A vs Team B</h2><div class="card vs">{% for label, key in [("Kills","kills"),("Avg ADR","adr"),("Avg rating","rating"),("Opening kills","open_kills"),("Trade kills","trade_kills")] %}<b>{{ n(totals.A[key]) }}</b><span class="dim">{{ label }}</span><b>{{ n(totals.B[key]) }}</b>{% endfor %}</div>
 <p><a href="{{ url_for('edit_match', match_id=m.id) }}">✎ Edit this match</a></p>
-{% for team in "AB" %}<h2>Team {{ team }}</h2><div class="scroll"><table><tr><th>Player<th>K<th>D<th>A<th>ADR<th>Rating<th>KAST<th>Open<th>Trade
-{% for l in lines if l.team == team %}<tr><td><a href="{{ url_for('player', name=l.name) }}">{{ face(l.name) }}{{ l.name }}</a>{% for v in [l.kills,l.deaths,l.assists,l.adr,l.rating,l.kast,l.open_kills,l.trade_kills] %}<td>{{ n(v) }}{% endfor %}{% endfor %}</table></div>{% endfor %}
+<form method="post" action="{{ url_for('set_map', match_id=m.id) }}"><input name="map" placeholder="Map" value="{{ '' if m.map == 'Unknown' else m.map }}" required> <button>Set map</button></form>
+{% for team in "AB" %}<h2>Team {{ team }}</h2><div class="scroll"><table><tr><th>Player<th>K<th>D<th>A<th>+/-<th>ADR<th>Rating<th>KAST<th>Open<th>Trade
+{% for l in lines if l.team == team %}<tr><td><a href="{{ url_for('player', name=l.name) }}">{{ face(l.name) }}{{ l.name }}</a>{{ lvl(l.name) }}{% if mvp and l.name == mvp.name %} <span class="star">★</span>{% endif %}<td>{{ n(l.kills) }}<td>{{ n(l.deaths) }}<td>{{ n(l.assists) }}<td>{% if l.kills is not none and l.deaths is not none %}<span class="{{ 'W' if l.kills > l.deaths else 'L' if l.kills < l.deaths else '' }}">{{ "%+d"|format(l.kills - l.deaths) }}</span>{% else %}–{% endif %}{% for v in [l.adr,l.rating,l.kast,l.open_kills,l.trade_kills] %}<td>{{ n(v) }}{% endfor %}{% endfor %}</table></div>{% endfor %}
 <p>{{ m.notes }}</p>
 {% if m.screenshot %}<h2>Original scoreboard</h2><img src="{{ url_for('screenshot', name=m.screenshot) }}" alt="Scoreboard" style="max-width:100%;border-radius:14px">{% endif %}
 {% if not m.deleted %}<form method="post" action="{{ url_for('set_deleted', match_id=m.id, action='delete') }}"><p><button>Move to trash</button></p></form>{% endif %}

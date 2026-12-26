@@ -12,6 +12,7 @@ from pathlib import Path
 from flask import (Flask, abort, g, redirect, render_template, request,
                    send_file, send_from_directory, session, url_for)
 
+import extras
 from stats import (MIN_RANKED, TEAM_SIZE, aggregate, avatar_file, outcome,
                    parse_int)
 
@@ -142,7 +143,16 @@ def create_app(data_dir=None, password=None):
             if not path.exists():
                 return None
             return url_for("avatar", name=file, v=int(path.stat().st_mtime))
-        return {"pfp": pfp, "min_ranked": MIN_RANKED}
+        people = extras.profiles()
+        return {"pfp": pfp, "min_ranked": MIN_RANKED,
+                "profile": lambda name: people.get(name.casefold(), {})}
+
+    def all_lines():
+        return get_db().execute(JOINED + "ORDER BY played_on, match_id").fetchall()
+
+    @app.get("/records")
+    def records_page():
+        return render_template("records.html", r=extras.records(all_lines()), duo_min=extras.DUO_MIN)
 
     def board():
         players = aggregate(get_db().execute(JOINED).fetchall())
@@ -273,7 +283,13 @@ def create_app(data_dir=None, password=None):
             "SELECT lines.*, extra.rating, extra.kast, extra.open_kills, extra.trade_kills "
             "FROM lines LEFT JOIN extra ON extra.match_id = lines.match_id AND extra.name = lines.name "
             "WHERE lines.match_id = ? ORDER BY extra.rating DESC, lines.kills DESC", (match_id,)).fetchall()
-        return render_template("match.html", m=match, lines=lines)
+        ref = None
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name = 'imports'").fetchone():
+            row = db.execute("SELECT ref FROM imports WHERE match_id = ?", (match_id,)).fetchone()
+            ref = row[0] if row else None
+        return render_template("match.html", m=match, lines=lines, mvp=extras.mvp(lines),
+                               awards=extras.awards(lines), totals=extras.team_totals(lines),
+                               links=extras.match_links().get(ref, {}))
 
     @app.post("/match/<int:match_id>/<any(delete, restore):action>")
     def set_deleted(match_id, action):
@@ -314,7 +330,8 @@ def create_app(data_dir=None, password=None):
         by_played = lambda t: sorted(t, key=lambda o: -o["played"])[:8]
         return render_template("player.html", p=aggregate(mine)[0], history=history,
                                mates=by_played(mates), foes=by_played(foes), best=best,
-                               form=form, trend=trend, rank=rank, maps=map_stats(mine))
+                               form=form, trend=trend, rank=rank, maps=map_stats(mine),
+                               career=extras.career(name, all_lines()))
 
     @app.get("/shot/<name>")
     def screenshot(name):
