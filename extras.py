@@ -19,12 +19,17 @@ def _read(name):
 def profiles():
     """name (casefolded) -> {"steam": url or None, "level": 1-10 or None}"""
     out = {}
+    recent = _read("recent.csv")
     for r in _read("players.csv"):
         level = (r.get("faceit_level") or "").strip()
         steam = (r.get("steam64") or "").strip()
         url = (r.get("faceit_url") or "").strip()
         out[r["name"].casefold()] = {
-            **{k: (r.get(k) or "").strip() for k in ("faceit_elo", "premier", "headshots", "time_to_kill", "aim")},
+            **{k: (r.get(k) or "").strip() for k in ("faceit_elo", "premier", "headshots", "time_to_kill", "aim",
+                                                        "hours", "account_age", "kd30", "winrate30", "avg_kills", "shape",
+                                                        "hltv_last", "hltv_prev", "kast_last", "kast_prev", "adr_last",
+                                                        "adr_prev", "kpr_last", "kpr_prev", "avg_place", "top_pct")},
+            "recent": [g for g in recent if steam and g["steam64"] == steam],
             "faceit": url if url.startswith("https://www.faceit.com/") else None,
             "level": int(level) if level.isdigit() and 1 <= int(level) <= 10 else None,
             "steam": f"https://steamcommunity.com/profiles/{steam}" if steam.isdigit() else None}

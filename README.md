@@ -46,3 +46,12 @@ as the app (default: `data` in this folder).
 - `import/links.csv`: put an `https://` link in `demo_url` to show a "Download demo" button on that match.
 
 Run `python build_site.py`, then commit and push.
+
+## Updating profile stats
+
+Save scope.gg profile pages into one folder, then run:
+
+    python import_profiles.py <folder>
+    python build_site.py
+
+Needs `beautifulsoup4` and `lxml`.
