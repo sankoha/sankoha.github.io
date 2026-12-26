@@ -22,7 +22,7 @@ def target(url):
     """Maps an app URL to a flat relative file name."""
     path = unquote(urlsplit(html.unescape(url)).path)
     fixed = {"/": "index.html", "/players": "players.html", "/matches": "matches.html",
-             "/records": "records.html"}
+             "/records": "records.html", "/roulette": "roulette.html"}
     if path in fixed:
         return fixed[path]
     kind, _, rest = path.strip("/").partition("/")
@@ -86,7 +86,7 @@ def build(out=ROOT / "docs"):
         out.mkdir()
         shutil.copytree(data / "avatars", out / "avatars")
         shutil.copytree(data / "screenshots", out / "shots")
-        urls = ["/", "/players", "/matches", "/records"]
+        urls = ["/", "/players", "/matches", "/records", "/roulette"]
         urls += [f"/match/{i}" for i in ids] + [f"/player/{quote(n)}" for n in names.values()]
         for url in urls:
             response = client.get(url)

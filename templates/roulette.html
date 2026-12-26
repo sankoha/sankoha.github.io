@@ -1,0 +1,72 @@
+{% extends "base.html" %}{% from "ui.html" import face, lvl, n with context %}{% block body %}
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center}.chip .pfp{width:22px;height:22px;margin-right:6px}
+.roster{max-height:300px;overflow-y:auto;padding:10px;border:1px solid var(--line);border-radius:14px}
+.slot{display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);min-height:45px}.slot:last-child{border:0}.slot .dim{margin-left:auto}
+.two h2{margin-top:0}#find{width:360px;max-width:100%}
+#spin{background:var(--pink);color:#17101a;font-weight:800}button:disabled{opacity:.4;cursor:default}
+</style>
+<h1>Team roulette</h1><p class="dim">Pick 10, spin, and spin again until the teams look fair.</p>
+<input class="search" id="find" placeholder="Type a name, then click it or press Enter" autocomplete="off">
+<div class="chips roster" id="roster">{% for p in players %}<button type="button" class="chip" data-name="{{ p.name }}" data-rating="{{ p.rating if p.rating is not none else '' }}">{{ face(p.name) }}{{ p.name }}{{ lvl(p.name) }}</button>{% endfor %}</div>
+<h2>Picked <span id="count">0</span>/10</h2><div class="chips" id="picked"></div>
+<p><button type="button" id="spin" disabled>Spin</button> <button type="button" id="clear" disabled>Clear teams</button> <button type="button" id="reset">Remove everyone</button> <button type="button" id="copy" disabled>Copy teams</button> <span class="dim" id="note"></span></p>
+<div class="two"><div class="card"><h2>Team A <span id="avgA"></span></h2><div id="teamA"></div></div><div class="card"><h2>Team B <span id="avgB"></span></h2><div id="teamB"></div></div></div>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id);};
+var roster=$('roster'),find=$('find'),picked=[],teams=null,spinning=false;
+var all=Array.from(roster.children);
+function key(s){return s.toLowerCase();}
+function find1(name){return all.find(function(b){return key(b.dataset.name)===key(name);});}
+function guest(name){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=name;
+  b.dataset.name=name;b.dataset.rating='';b.dataset.guest='1';roster.appendChild(b);all.push(b);return b;}
+function save(){try{localStorage.setItem('roulette',JSON.stringify(picked.map(function(b){return b.dataset.name;})));}catch(e){}}
+function randomInt(n){var a=new Uint32Array(1),top=4294967296-4294967296%n;do{crypto.getRandomValues(a);}while(a[0]>=top);return a[0]%n;}
+function shuffle(list){var a=list.slice();for(var i=a.length-1;i>0;i--){var j=randomInt(i+1),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function average(team){var v=team.map(function(b){return parseFloat(b.dataset.rating);}).filter(isFinite);
+  return v.length?{value:v.reduce(function(s,x){return s+x;},0)/v.length,n:v.length}:null;}
+function copyOf(b){var s=document.createElement('span');s.className='chip';s.innerHTML=b.innerHTML;return s;}
+function drawTeam(id,team){var box=$('team'+id);box.textContent='';
+  for(var i=0;i<5;i++){var row=document.createElement('div');row.className='slot';
+    if(team&&team[i]){row.appendChild(copyOf(team[i]));var r=document.createElement('span');r.className='dim';r.textContent=team[i].dataset.rating||'no rating';row.appendChild(r);}
+    else row.textContent='–';
+    box.appendChild(row);}}
+function draw(){
+  var q=key(find.value.trim());
+  all.forEach(function(b){b.style.display=picked.indexOf(b)<0&&key(b.dataset.name).indexOf(q)>=0?'':'none';});
+  $('count').textContent=picked.length;
+  var box=$('picked');box.textContent='';
+  picked.forEach(function(b){var c=document.createElement('button');c.type='button';c.className='chip';c.innerHTML=b.innerHTML;c.append(' ✕');
+    c.onclick=function(){if(spinning)return;picked.splice(picked.indexOf(b),1);teams=null;$('note').textContent='';save();draw();};box.appendChild(c);});
+  $('spin').disabled=spinning||picked.length!==10;$('spin').textContent=teams?'Spin again':'Spin';
+  $('clear').disabled=$('copy').disabled=spinning||!teams;$('reset').disabled=spinning||!picked.length;
+  drawTeam('A',teams&&teams[0]);drawTeam('B',teams&&teams[1]);
+  var a=teams&&average(teams[0]),b=teams&&average(teams[1]);
+  $('avgA').textContent=a?'· avg '+a.value.toFixed(2)+' ('+a.n+'/5 rated)':'';
+  $('avgB').textContent=b?'· avg '+b.value.toFixed(2)+' ('+b.n+'/5 rated)':'';
+  if(!spinning&&a&&b)$('note').textContent='Rating gap: '+Math.abs(a.value-b.value).toFixed(2);
+}
+function add(b){if(spinning)return;if(picked.length>=10){$('note').textContent='Already 10. Remove someone first.';return;}
+  if(picked.indexOf(b)<0){picked.push(b);teams=null;$('note').textContent='';find.value='';save();}draw();}
+roster.addEventListener('click',function(e){var b=e.target.closest('button');if(b)add(b);});
+find.addEventListener('input',draw);
+find.addEventListener('keydown',function(e){if(e.key!=='Enter')return;var name=find.value.trim();if(!name)return;
+  var exact=find1(name),shown=all.filter(function(b){return b.style.display!=='none';});
+  if(exact)add(exact);else if(shown.length===1)add(shown[0]);
+  else if(!shown.length&&picked.length<10)add(guest(name));
+  else $('note').textContent='Several names match, click the one you want.';});
+$('spin').onclick=function(){
+  var result=shuffle(picked),ticks=0;spinning=true;$('note').textContent='Spinning…';
+  (function tick(){var t=ticks<14?shuffle(picked):result;teams=[t.slice(0,5),t.slice(5)];
+    if(ticks++<14){draw();setTimeout(tick,40+ticks*8);}else{spinning=false;draw();}})();};
+$('clear').onclick=function(){teams=null;$('note').textContent='';draw();};
+$('reset').onclick=function(){picked=[];teams=null;$('note').textContent='';save();draw();};
+$('copy').onclick=function(){var text=teams.map(function(t,i){return 'Team '+'AB'[i]+': '+t.map(function(b){return b.dataset.name;}).join(', ');}).join('\n');
+  var done=function(){$('note').textContent='Copied, paste it in Discord.';},fail=function(){prompt('Copy the teams:',text.replace('\n','  |  '));};
+  if(navigator.clipboard)navigator.clipboard.writeText(text).then(done,fail);else fail();};
+try{JSON.parse(localStorage.getItem('roulette')||'[]').slice(0,10).forEach(function(name){var b=find1(name)||guest(name);if(picked.indexOf(b)<0)picked.push(b);});}catch(e){}
+draw();
+})();
+</script>
+{% endblock %}

@@ -150,6 +150,11 @@ def create_app(data_dir=None, password=None):
     def all_lines():
         return get_db().execute(JOINED + "ORDER BY played_on, match_id").fetchall()
 
+    @app.get("/roulette")
+    def roulette_page():
+        players = sorted(board(), key=lambda p: (-p["played"], p["name"].casefold()))
+        return render_template("roulette.html", players=players)
+
     @app.get("/records")
     def records_page():
         return render_template("records.html", r=extras.records(all_lines()), duo_min=extras.DUO_MIN)
