@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "ui.html" import face, n, card, match_cards with context %}{% block body %}
+<h1>The squad's record</h1><p class="dim">{{ total }} matches · {{ players|length }} players</p>
+<h2>Top 3 by rating ({{ min_ranked }}+ matches)</h2><div class="grid">{% for p in ranked[:3] %}{{ card(p) }}{% endfor %}</div>
+{% if ranked %}<h2>Leaders</h2><div class="grid">
+{% for title, key, unit in [("Most kills","kills",""),("Best K/D","kd",""),("Most damage per round","adr"," ADR"),("Best KAST","kast","%"),("Opening duelist","open_kills"," per match"),("Trade machine","trade_kills"," per match"),("Most wins","W",""),("Most active","played"," matches")] %}
+{% set top = ranked|rejectattr(key,"none")|sort(attribute=key, reverse=true)|first %}{% if top %}
+<a class="card" href="{{ url_for('player', name=top.name) }}"><div class="dim">{{ title }}</div><div>{{ face(top.name) }}<b>{{ top.name }}</b></div><div class="big">{{ top[key]|int if key in ("kast",) else top[key] }}{{ unit }}</div></a>{% endif %}{% endfor %}</div>{% endif %}
+<h2>Latest matches</h2>{{ match_cards(matches) }}
+{% endblock %}

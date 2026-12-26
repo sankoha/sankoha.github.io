@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "ui.html" import face, n with context %}{% block body %}
+<div class="hero">{{ face(p.name, 'xl') }}<div><h1>{{ p.name }}</h1>
+<div class="dim">{% if rank %}Rank #{{ rank }} · {% endif %}{{ p.played }} matches · <span class="W">{{ p.W }}W</span> <span class="L">{{ p.L }}L</span>{% if p.D %} {{ p.D }}D{% endif %}</div>
+<p>{% for r in form %}<span class="pill {{ r }}">{{ r }}</span>{% endfor %}</p>
+<form method="post" enctype="multipart/form-data" action="{{ url_for('set_avatar', name=p.name) }}"><input type="file" name="avatar" accept="image/png,image/jpeg,image/webp" required> <button>Change pfp</button></form></div></div>
+<h2>Stats</h2><div class="grid">
+{% for label, value in [("Rating",p.rating),("K/D",p.kd),("ADR",p.adr),("KAST %",p.kast|int if p.kast is not none else none),("Win %",p.winrate),("Kills",p.kills),("Deaths",p.deaths),("Assists",p.assists),("Opening kills / match",p.open_kills),("Trade kills / match",p.trade_kills)] %}
+<div class="card"><div class="dim">{{ label }}</div><div class="big">{{ n(value) }}</div></div>{% endfor %}</div>
+{% if trend|length > 1 %}<h2>Rating over time</h2><div class="card"><svg viewBox="0 0 600 120" width="100%" role="img" aria-label="Rating per match, oldest first">
+<line x1="0" x2="600" y1="70" y2="70" stroke="#3a3e50" stroke-dasharray="4"/><text x="2" y="66" fill="#8d92a6" font-size="10">1.00</text>
+<polyline fill="none" stroke="#ff7eb9" stroke-width="2.5" points="{% for v in trend %}{{ (loop.index0 * 590 / (trend|length - 1) + 5)|round(1) }},{{ (115 - [v, 2.3]|min * 45)|round(1) }} {% endfor %}"/></svg></div>{% endif %}
+{% if best %}<h2>Best game</h2><a class="card" href="{{ url_for('match_page', match_id=best.match_id) }}"><b>{{ best.rating }}</b> rating · {{ best.kills }}/{{ best.deaths }}/{{ best.assists }} · {{ best.played_on }}</a>{% endif %}
+{% if maps %}<h2>Maps</h2><div class="scroll"><table><tr><th>Map<th>Games<th>W-L<th>Win %<th>Rating<th>K/D<th>ADR
+{% for name, s in maps %}<tr><td>{{ name }}<td>{{ s.played }}<td>{{ s.W }}-{{ s.L }}<td>{{ s.winrate }}<td>{{ n(s.rating) }}<td>{{ n(s.kd) }}<td>{{ n(s.adr) }}{% endfor %}</table></div>{% endif %}
+<div class="two">{% for title, table in [("Teammates (their record with you)", mates), ("Rivals (their record against you)", foes)] %}<div><h2>{{ title }}</h2><div class="scroll"><table><tr><th>Player<th>Games<th>W-L<th>Win %
+{% for o in table %}<tr><td><a href="{{ url_for('player', name=o.name) }}">{{ face(o.name) }}{{ o.name }}</a><td>{{ o.played }}<td>{{ o.W }}-{{ o.L }}<td>{{ o.winrate }}{% endfor %}</table></div></div>{% endfor %}</div>
+<h2>Every match</h2><div class="scroll"><table><tr><th>Date<th>Result<th>K / D / A<th>ADR<th>Rating<th>KAST
+{% for r, res in history %}<tr><td><a href="{{ url_for('match_page', match_id=r.match_id) }}">{{ r.played_on }}</a><td class="{{ res }}">{{ res }} {{ r.score_a }}:{{ r.score_b }}<td>{{ n(r.kills) }} / {{ n(r.deaths) }} / {{ n(r.assists) }}<td>{{ n(r.adr) }}<td>{{ n(r.rating) }}<td>{{ n(r.kast) }}{% endfor %}</table></div>
+{% endblock %}

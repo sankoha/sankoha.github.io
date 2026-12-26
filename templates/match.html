@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "ui.html" import face, n with context %}{% block body %}
+<h1>A {{ m.score_a }} : {{ m.score_b }} B</h1><p class="dim">{{ m.played_on }} · {{ m.map }}</p>
+<form method="post" action="{{ url_for('set_map', match_id=m.id) }}"><input name="map" list="maps" placeholder="Map" value="{{ '' if m.map == 'Unknown' else m.map }}" required> <button>Set map</button>
+<datalist id="maps">{% for x in ["Ancient","Anubis","Dust2","Inferno","Mirage","Nuke","Overpass","Train","Vertigo"] %}<option value="{{ x }}">{% endfor %}</datalist></form>
+<p><a href="{{ url_for('edit_match', match_id=m.id) }}">✎ Edit this match</a></p>
+{% for team in "AB" %}<h2>Team {{ team }}</h2><div class="scroll"><table><tr><th>Player<th>K<th>D<th>A<th>ADR<th>Rating<th>KAST<th>Open<th>Trade
+{% for l in lines if l.team == team %}<tr><td><a href="{{ url_for('player', name=l.name) }}">{{ face(l.name) }}{{ l.name }}</a>{% for v in [l.kills,l.deaths,l.assists,l.adr,l.rating,l.kast,l.open_kills,l.trade_kills] %}<td>{{ n(v) }}{% endfor %}{% endfor %}</table></div>{% endfor %}
+<p>{{ m.notes }}</p>
+{% if m.screenshot %}<h2>Original scoreboard</h2><img src="{{ url_for('screenshot', name=m.screenshot) }}" alt="Scoreboard" style="max-width:100%;border-radius:14px">{% endif %}
+{% if not m.deleted %}<form method="post" action="{{ url_for('set_deleted', match_id=m.id, action='delete') }}"><p><button>Move to trash</button></p></form>{% endif %}
+{% endblock %}

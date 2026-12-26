@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% from "ui.html" import card with context %}{% block body %}
+<h1>Players</h1><p class="dim">Ranked by average rating. Fewer than {{ min_ranked }} matches are listed below.</p>
+<div class="grid">{% for p in players if p.played >= min_ranked %}{{ card(p) }}{% endfor %}</div>
+<h2>Guests and newcomers</h2><div class="grid">{% for p in players if p.played < min_ranked %}{{ card(p) }}{% endfor %}</div>
+{% endblock %}

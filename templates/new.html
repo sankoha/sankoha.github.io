@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}
+<h2>{{ "Edit match" if editing else "Add match" }}</h2>{% if error %}<p class="err">{{ error }}{% if not editing %}. Pick the screenshot again before saving.{% endif %}</p>{% endif %}
+<form method="post" enctype="multipart/form-data">
+<p><input type="date" name="played_on" value="{{ form.get('played_on', today) }}" required>
+<input name="map" placeholder="Map" value="{{ form.get('map','') }}" required>
+<input name="score_a" placeholder="A rounds" size="7" inputmode="numeric" value="{{ form.get('score_a','') }}" required>
+<input name="score_b" placeholder="B rounds" size="7" inputmode="numeric" value="{{ form.get('score_b','') }}" required></p>
+<datalist id="names">{% for n in names %}<option value="{{ n }}">{% endfor %}</datalist>
+{% for team in "AB" %}<h3>Team {{ team }}</h3>
+{% for i in range(size) %}<div class="row">
+<input name="{{ team }}{{ i }}_name" list="names" placeholder="Player" value="{{ form.get(team ~ i ~ '_name','') }}" required>
+{% for s in ["kills","deaths","assists","adr"] %}<input name="{{ team }}{{ i }}_{{ s }}" placeholder="{{ s }}" inputmode="numeric" value="{{ form.get(team ~ i ~ '_' ~ s,'') }}">{% endfor %}
+</div>{% endfor %}{% endfor %}
+{% if not editing %}<p>Scoreboard screenshot: <input type="file" name="screenshot" accept="image/png,image/jpeg,image/webp"></p>{% endif %}
+<p><textarea name="notes" placeholder="Notes" rows="3" cols="40">{{ form.get('notes','') }}</textarea></p>
+<button>{{ "Save changes" if editing else "Save match" }}</button></form>
+{% endblock %}
