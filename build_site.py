@@ -42,6 +42,27 @@ def static_page(page):
     return re.sub(r'(href|src)="(/[^"]*)"', lambda m: f'{m[1]}="{target(m[2])}"', page)
 
 
+def history_section(refs):
+    """Every game from ICY's scope.gg list; only some have a ten-player scoreboard."""
+    with open(ROOT / "import" / "history.csv", newline="", encoding="utf-8-sig") as f:
+        games = list(csv.DictReader(f))
+    results = []
+    rows = []
+    for g in games:
+        ours, theirs = map(int, g["score_as_shown"].split(":"))
+        result = "D" if ours == theirs else "W" if ours > theirs else "L"
+        results.append(result)
+        match_id = refs.get(g["matched_ref"])
+        link = f'<a href="m-{match_id}.html">View all 10 \u2192</a>' if match_id else ""
+        e = {k: html.escape(v) for k, v in g.items()}
+        rows.append(f'<tr><td>{e["date"]}<td>{e["map"]}<td class="{result}">{result} {ours}:{theirs}'
+                    f'<td>{e["kills"]} / {e["deaths"]} / {e["assists"]}<td>{e["rating"]}<td>{link}')
+    return (f'<h2>Full history: {len(games)} games</h2><p class="dim">From ICY\'s scope.gg list, so score '
+            f'and stats are ICY\'s side. {results.count("W")}W {results.count("L")}L {results.count("D")}D.</p>'
+            '<div class="scroll"><table><tr><th>Date<th>Map<th>Result<th>ICY K / D / A<th>ICY rating<th>Scoreboard'
+            + "".join(rows) + "</table></div>")
+
+
 def build(out=ROOT / "docs"):
     with open(ROOT / "import" / "matches.csv", newline="", encoding="utf-8-sig") as f:
         parsed, errors = parse_rows(csv.DictReader(f))
@@ -55,6 +76,7 @@ def build(out=ROOT / "docs"):
         db = sqlite3.connect(data / "scrimlog.db")
         ids = [r[0] for r in db.execute("SELECT id FROM matches")]
         names = {r[0].casefold(): r[0] for r in db.execute("SELECT name FROM lines")}
+        refs = dict(sqlite3.connect(data / "scrimlog.db").execute("SELECT ref, match_id FROM imports"))
         db.close()
         client = app.test_client()
         with client.session_transaction() as session:
@@ -69,7 +91,10 @@ def build(out=ROOT / "docs"):
             response = client.get(url)
             if response.status_code != 200:
                 raise SystemExit(f"{url} returned {response.status_code}")
-            (out / target(url)).write_text(static_page(response.get_data(as_text=True)), "utf-8")
+            page = static_page(response.get_data(as_text=True))
+            if url == "/matches":
+                page = page.replace("</main>", history_section(refs) + "</main>")
+            (out / target(url)).write_text(page, "utf-8")
     broken = sorted({ref for p in out.glob("*.html")
                      for ref in re.findall(r'(?:href|src)="([^"]+)"', p.read_text("utf-8"))
                      if not (out / ref).is_file()})
