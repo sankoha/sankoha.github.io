@@ -55,3 +55,10 @@ Save scope.gg profile pages into one folder, then run:
     python build_site.py
 
 Needs `beautifulsoup4` and `lxml`.
+
+## Adding matches
+
+    python add_match.py <saved scoreboard .html>
+    python build_site.py
+
+Merged accounts live in `import/aliases.csv`. Needs `beautifulsoup4`, `lxml` and `pillow`.
