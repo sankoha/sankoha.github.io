@@ -16,6 +16,8 @@ NUM = r"\d+(?:\.\d+)?"
 FIELDS = ["hours", "account_age", "kd30", "winrate30", "avg_kills", "shape",
           "hltv_last", "hltv_prev", "kast_last", "kast_prev", "adr_last", "adr_prev",
           "kpr_last", "kpr_prev", "avg_place", "top_pct"]
+# lowest elo of each level, from FACEIT's published CS2 ranges
+FLOORS = [100, 501, 751, 901, 1051, 1201, 1351, 1531, 1751, 2001]
 RECENT = ["steam64", "score", "map", "played", "kd", "hltv"]
 
 
@@ -61,6 +63,31 @@ def parse(tokens):
     return out, recent
 
 
+def account(tokens, page):
+    """Header and account values. Only values found on the page are returned."""
+    out = {}
+    head = next(i for i, t in enumerate(tokens) if t.endswith("CS2 Profile: Stats and Performance"))
+    top = tokens[head:head + 12]
+    for i, t in enumerate(top):
+        elo = re.fullmatch(r"(\d+) elo", t)
+        if elo:
+            out["faceit_elo"] = elo[1]
+            out["faceit_level"] = str(sum(int(elo[1]) >= f for f in FLOORS) or "")
+        if i and re.fullmatch(r"\d{3}", t) and re.fullmatch(r"\d{1,2}", top[i - 1]):
+            out["premier"] = top[i - 1] + t
+    link = re.search(r"https://www\.faceit\.com/[a-z]{2}/players/[^\s\"'>]+", page)
+    if link:
+        out["faceit_url"] = link[0]
+    for label, key, pattern in (("Headshots", "headshots", NUM + "%"),
+                                ("Time to kill", "time_to_kill", NUM + " sec"),
+                                ("Aim rating", "aim", r"\d+ / 100")):
+        for i, t in enumerate(tokens[:-1]):
+            if t == label and re.fullmatch(pattern, tokens[i + 1]):
+                out[key] = tokens[i + 1].split(" /")[0]
+                break
+    return out
+
+
 def read_page(path):
     text = path.read_text(encoding="utf-8")
     m = re.search(r"url: https://app\.scope\.gg/profile/(\d+)", text[:2000])
@@ -72,7 +99,8 @@ def read_page(path):
     tokens = soup.get_text("|", strip=True).split("|")
     if not any(t.endswith("CS2 Profile: Stats and Performance") for t in tokens):
         return None
-    return str(STEAM_BASE + int(m[1])), parse(tokens)
+    fields, recent = parse(tokens)
+    return str(STEAM_BASE + int(m[1])), ({**fields, **account(tokens, text)}, recent)
 
 
 def _write(path, columns, rows):
@@ -86,7 +114,11 @@ def main(folder):
     pages = dict(filter(None, (read_page(p) for p in sorted(Path(folder).rglob("*.html")))))
     with open(IMPORT / "players.csv", newline="", encoding="utf-8-sig") as f:
         players = list(csv.DictReader(f))
-    recent, matched = [], 0
+    old = []
+    if (IMPORT / "recent.csv").exists():
+        with open(IMPORT / "recent.csv", newline="", encoding="utf-8-sig") as f:
+            old = list(csv.DictReader(f))
+    recent, matched = [g for g in old if g["steam64"] not in pages], 0
     for p in players:
         for key in FIELDS:
             p.setdefault(key, "")
