@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% from "ui.html" import face, n, lvl with context %}{% block body %}
 <p class="dim">{{ m.played_on }} · {{ m.map }}</p>
 <p class="score"><span class="{{ 'W' if m.score_a > m.score_b else 'L' if m.score_a < m.score_b else '' }}">{{ m.score_a }}</span> : <span class="{{ 'W' if m.score_b > m.score_a else 'L' if m.score_b < m.score_a else '' }}">{{ m.score_b }}</span></p>
-{% if links.demo_url %}<a class="btn" href="{{ links.demo_url }}">⬇ Download demo</a>{% endif %}{% if links.scope_url %}<a class="btn" href="{{ links.scope_url }}" target="_blank" rel="noopener">Open on scope.gg ↗</a>{% endif %}
+{% if links.demo_url %}<a class="btn" href="{{ links.demo_url }}" target="_blank" rel="noopener">{{ "Demo analysis ↗" if "cs2-demo-analyzer.com" in links.demo_url else "⬇ Download demo" }}</a>{% endif %}{% if links.scope_url %}<a class="btn" href="{{ links.scope_url }}" target="_blank" rel="noopener">Open on scope.gg ↗</a>{% endif %}
 {% if mvp %}<a class="card mvp" href="{{ url_for('player', name=mvp.name) }}">{{ face(mvp.name, 'l') }}<div><div class="star">★ MATCH MVP</div><div class="big">{{ mvp.name }}{{ lvl(mvp.name) }}</div>
 <div>{{ n(mvp.kills) }} / {{ n(mvp.deaths) }} / {{ n(mvp.assists) }} · {{ n(mvp.adr) }} ADR · {{ n(mvp.rating) }} rating</div></div></a>{% endif %}
 <h2>Match awards</h2><div class="grid">{% for title, name, value, unit in awards %}<a class="card center" href="{{ url_for('player', name=name) }}"><div class="dim">{{ title }}</div>{{ face(name, 'l') }}<div><b>{{ name }}</b></div><div>{{ value }} {{ unit }}</div></a>{% endfor %}</div>
