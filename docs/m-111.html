@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scrimlog</title>
+<style>
+:root{--bg:#0b0d12;--side:#0f1218;--card:#141821;--card2:#1a1f2b;--line:#232936;--text:#eef0f6;--dim:#868ea3;--pink:#ff5fa8;--violet:#8b7bff;--win:#3ddc97;--loss:#ff5d6c}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--text)}
+a{color:inherit;text-decoration:none}
+header{position:fixed;inset:0 auto 0 0;width:212px;background:var(--side);border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:4px;z-index:2}
+header b{font-size:19px;padding:0 10px 18px;background:linear-gradient(90deg,var(--pink),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+header a{padding:10px 12px;border-radius:10px;color:var(--dim);font-weight:600;white-space:nowrap}header a:hover{background:var(--card2);color:var(--text)}
+header a.on{background:linear-gradient(90deg,#ff5fa826,#8b7bff14);color:var(--text);box-shadow:inset 3px 0 var(--pink)}
+main{margin-left:212px;max-width:1180px;padding:28px 32px 60px}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);margin:30px 0 12px}.dim{color:var(--dim)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(172px,1fr))}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;padding:16px;display:block;transition:.15s}a.card:hover{border-color:var(--pink);transform:translateY(-2px)}
+.center{text-align:center}.big{font-size:27px;font-weight:800;letter-spacing:-.02em}
+.pfp{width:28px;height:28px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-right:8px;background:var(--line);display:inline-grid;place-items:center;font-weight:700;color:var(--pink);flex:none}
+.pfp.l{width:72px;height:72px;border-radius:18px;margin:0 0 8px;font-size:28px}.pfp.xl{width:128px;height:128px;border-radius:28px;margin:0;font-size:52px;border:2px solid var(--pink);box-shadow:0 0 40px #ff5fa844}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%}td,th{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}tr:last-child td{border:0}tr:hover td{background:#ffffff06}th{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+th.sort{cursor:pointer}th.sort:hover{color:var(--pink)}
+.W{color:var(--win)}.L{color:var(--loss)}
+.pill{display:inline-block;width:26px;height:26px;border-radius:7px;text-align:center;line-height:26px;font-weight:800;background:var(--card2);margin-right:4px}
+.hero{display:flex;gap:24px;align-items:center;flex-wrap:wrap;padding:24px;border-radius:18px;border:1px solid var(--line);background:radial-gradient(600px 220px at 0 0,#ff5fa833,transparent),radial-gradient(500px 220px at 100% 100%,#8b7bff30,transparent),var(--card)}
+.two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.list{display:flex;flex-direction:column;gap:8px}
+.mrow{display:grid;grid-template-columns:110px 90px 1fr auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--violet);border-radius:12px;padding:12px 16px}.mrow:hover{border-color:var(--pink);background:var(--card2)}
+.mrow strong{font-size:20px}.map{font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+.map-Mirage{border-left-color:#e8a94a}.map-Dust2{border-left-color:#d9c27a}.map-Ancient{border-left-color:#4fbf8b}.map-Anubis{border-left-color:#4ab8d8}.map-Inferno{border-left-color:#ff6b4a}.map-Nuke{border-left-color:#7ea6ff}
+.bar{height:7px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--violet))}
+input,textarea,button,select{font:inherit;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:10px;padding:9px 12px;max-width:100%}button{cursor:pointer}button:hover,input:focus{border-color:var(--pink);outline:none}
+.search{width:280px;margin:12px 0}
+.row{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:4px;margin-bottom:4px}.row input{min-width:0;width:100%}.err{color:var(--loss)}
+.lvl{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:3px solid;font-size:11px;font-weight:800;margin-left:6px;vertical-align:middle;background:#0c0d12;color:#fff}
+.l1{border-color:#c9ccd6}.l2,.l3{border-color:#4cd964}.l4,.l5,.l6,.l7{border-color:#ffd23f}.l8,.l9{border-color:#ff8a3d}.l10{border-color:#ff3b4e}
+.mvp{display:flex;gap:18px;align-items:center;flex-wrap:wrap;border-color:#ffd23f;background:linear-gradient(110deg,#3a2c12,var(--card) 60%)}
+.star{color:#ffd23f}.btn{display:inline-block;padding:9px 16px;border-radius:10px;background:var(--pink);color:#17101a;font-weight:700;margin:0 8px 8px 0}
+.score{font-size:52px;font-weight:800;margin:0}.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:6px 16px;text-align:center}
+@media(max-width:760px){header{position:sticky;inset:0 0 auto 0;width:100%;flex-direction:row;overflow-x:auto;padding:10px;border-right:0;border-bottom:1px solid var(--line)}header b{padding:8px 10px 0;font-size:16px}main{margin:0;padding:18px 14px 50px}
+.mrow{grid-template-columns:1fr auto}.search{width:100%}}
+</style>
+<header><b>Sankoha ✦</b><a href="index.html">Home</a><a href="players.html">Players</a><a href="matches.html">Matches</a><a href="records.html">Records</a><a href="roulette.html">Roulette</a></header>
+<main>
+<p class="dim">2027-01-01 · Inferno</p>
+<p class="score"><span class="W">13</span> : <span class="L">10</span></p>
+<a class="btn" href="https://cs2-demo-analyzer.com/demos/123b3f25-6030-4914-aa8f-2348284b213d" target="_blank" rel="noopener">Demo analysis ↗</a><a class="btn" href="https://app.scope.gg/matches/2352421120339820/464867475" target="_blank" rel="noopener">Open on scope.gg ↗</a>
+<a class="card mvp" href="p-8ca42019b6dd4df6.html"><img class="pfp l" src="avatars/8ca42019b6dd4df6.png" alt=""><div><div class="star">★ MATCH MVP</div><div class="big">deeeeeeexs<span class="lvl l9" title="FACEIT level 9">9</span></div>
+<div>27 / 20 / 10 · 134 ADR · 1.73 rating</div></div></a>
+<h2>Match awards</h2><div class="grid"><a class="card center" href="p-8ca42019b6dd4df6.html"><div class="dim">Top fragger</div><img class="pfp l" src="avatars/8ca42019b6dd4df6.png" alt=""><div><b>deeeeeeexs</b></div><div>27 kills</div></a><a class="card center" href="p-8ca42019b6dd4df6.html"><div class="dim">Damage dealer</div><img class="pfp l" src="avatars/8ca42019b6dd4df6.png" alt=""><div><b>deeeeeeexs</b></div><div>134 ADR</div></a><a class="card center" href="p-8ca42019b6dd4df6.html"><div class="dim">Entry king</div><img class="pfp l" src="avatars/8ca42019b6dd4df6.png" alt=""><div><b>deeeeeeexs</b></div><div>8 opening kills</div></a><a class="card center" href="p-575b9ac76877a542.html"><div class="dim">Trader</div><img class="pfp l" src="avatars/575b9ac76877a542.png" alt=""><div><b>zinox</b></div><div>5 trade kills</div></a><a class="card center" href="p-8ca42019b6dd4df6.html"><div class="dim">Playmaker</div><img class="pfp l" src="avatars/8ca42019b6dd4df6.png" alt=""><div><b>deeeeeeexs</b></div><div>10 assists</div></a></div>
+<h2>Team A vs Team B</h2><div class="card vs"><b>95</b><span class="dim">Kills</span><b>79</b><b>86.6</b><span class="dim">Avg ADR</span><b>74.2</b><b>1.31</b><span class="dim">Avg rating</span><b>0.92</b><b>11</b><span class="dim">Opening kills</span><b>12</b><b>19</b><span class="dim">Trade kills</span><b>13</b></div>
+<p></p>
+
+<h2>Team A</h2><div class="scroll"><table><tr><th>Player<th>K<th>D<th>A<th>+/-<th>ADR<th>Rating<th>KAST<th>Open<th>Trade
+<tr><td><a href="p-575b9ac76877a542.html"><img class="pfp " src="avatars/575b9ac76877a542.png" alt="">zinox</a><td>22<td>15<td>6<td><span class="W">+7</span><td>93<td>1.54<td>87<td>5<td>5<tr><td><a href="p-9435a8945065c768.html"><img class="pfp " src="avatars/9435a8945065c768.png" alt="">Vexel</a><td>20<td>16<td>3<td><span class="W">+4</span><td>85<td>1.29<td>78<td>1<td>5<tr><td><a href="p-d5430592b81e9b8f.html"><img class="pfp " src="avatars/d5430592b81e9b8f.png" alt="">ICY</a><span class="lvl l5" title="FACEIT level 5">5</span><td>20<td>19<td>6<td><span class="W">+1</span><td>97<td>1.28<td>78<td>1<td>3<tr><td><a href="p-1f0160076c9f42a1.html"><img class="pfp " src="avatars/1f0160076c9f42a1.png" alt="">DOCTOR</a><td>17<td>14<td>4<td><span class="W">+3</span><td>79<td>1.28<td>83<td>3<td>3<tr><td><a href="p-8cbeb023d2c4358f.html"><img class="pfp " src="avatars/8cbeb023d2c4358f.png" alt="">Troxy</a><span class="lvl l8" title="FACEIT level 8">8</span><td>16<td>15<td>4<td><span class="W">+1</span><td>79<td>1.16<td>74<td>1<td>3</table></div><h2>Team B</h2><div class="scroll"><table><tr><th>Player<th>K<th>D<th>A<th>+/-<th>ADR<th>Rating<th>KAST<th>Open<th>Trade
+<tr><td><a href="p-8ca42019b6dd4df6.html"><img class="pfp " src="avatars/8ca42019b6dd4df6.png" alt="">deeeeeeexs</a><span class="lvl l9" title="FACEIT level 9">9</span> <span class="star">★</span><td>27<td>20<td>10<td><span class="W">+7</span><td>134<td>1.73<td>87<td>8<td>3<tr><td><a href="p-a04a654ac24fbbfc.html"><img class="pfp " src="avatars/a04a654ac24fbbfc.png" alt="">Aliloufl</a><span class="lvl l8" title="FACEIT level 8">8</span><td>15<td>16<td>5<td><span class="L">-1</span><td>59<td>0.94<td>61<td>1<td>5<tr><td><a href="p-4bdefa821642ad89.html"><img class="pfp " src="avatars/4bdefa821642ad89.png" alt="">Halim</a><span class="lvl l3" title="FACEIT level 3">3</span><td>15<td>19<td>3<td><span class="L">-4</span><td>62<td>0.83<td>65<td>3<td>0<tr><td><a href="p-2fe634d706859126.html"><img class="pfp " src="avatars/2fe634d706859126.png" alt="">FANCY</a><span class="lvl l6" title="FACEIT level 6">6</span><td>14<td>20<td>4<td><span class="L">-6</span><td>65<td>0.82<td>70<td>0<td>2<tr><td><a href="p-371a238d11e72030.html"><img class="pfp " src="avatars/371a238d11e72030.png" alt="">ALFA9os</a><td>8<td>21<td>3<td><span class="L">-13</span><td>51<td>0.26<td>39<td>0<td>3</table></div>
+<p></p>
+
+
+</main>
+<script>
+(function(){
+// sidebar highlight works for both the server pages and the static .html files
+var page=location.pathname.split('/').pop()||'index.html';
+var section=/^m-|^match/.test(page)?'match':/^p-|^player/.test(page)?'player':page.replace('.html','')||'index';
+document.querySelectorAll('header a').forEach(function(a){
+  var h=a.getAttribute('href').replace(/^\//,'').replace('.html','')||'index';
+  if(h===section||h===section+(section==='match'?'es':'s'))a.classList.add('on');});
+var box=document.querySelector('[data-search]');
+if(box)box.addEventListener('input',function(){var q=box.value.toLowerCase();
+  document.querySelectorAll(box.dataset.search).forEach(function(r){r.style.display=r.textContent.toLowerCase().indexOf(q)<0?'none':'';});});
+document.querySelectorAll('th.sort').forEach(function(th){th.addEventListener('click',function(){
+  var body=th.closest('table').tBodies[0],i=th.cellIndex,dir=th.dataset.dir==='d'?1:-1;th.dataset.dir=dir<0?'d':'a';
+  var val=function(r){var n=parseFloat(r.cells[i].textContent);return isNaN(n)?-Infinity:n;};
+  Array.from(body.rows).sort(function(a,b){return (val(a)-val(b))*dir;}).forEach(function(r){body.appendChild(r);});});});
+})();
+</script>
+</html>

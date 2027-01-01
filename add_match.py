@@ -22,9 +22,9 @@ STEAM_BASE = 76561197960265728
 
 def parse(page):
     """HTML of one saved scoreboard -> match dict. Raises ValueError if anything is incomplete."""
-    url = re.search(r"url: (https://app\.scope\.gg/matches/(\d+)/(\d+))", page[:2000])
+    url = re.search(r"(?:url: |saved from url=\(\d+\))(https://app\.scope\.gg/matches/(\d+)/(\d+))", page[:2000])
     if not url:
-        raise ValueError("not a SingleFile-saved scope.gg match page")
+        raise ValueError("not a saved scope.gg match page")
     soup = BeautifulSoup(page, "lxml")
     people, stats, sizes = [], [], []
     for table in soup.find_all("table"):
